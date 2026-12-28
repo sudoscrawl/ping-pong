@@ -18,6 +18,11 @@ love = {
 }
 math.randomseed(7)
 
+local played = {}
+require("src.sounds").play = function(name)
+	played[name] = true
+end
+
 local data = require("src.data")
 require("src.controls")
 
@@ -103,5 +108,9 @@ for _ = 1, 200 do
 	end
 end
 assert(parked_wins <= 10, parked_wins .. " of 200 parked matches won")
+
+for _, name in ipairs({ "paddle", "wall", "point", "win", "loss" }) do
+	assert(played[name], name .. " was never played")
+end
 
 print("ok")

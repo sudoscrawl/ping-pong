@@ -1,4 +1,5 @@
 local data = require("src.data")
+local sounds = require("src.sounds")
 
 local movements = {}
 
@@ -61,7 +62,9 @@ local function score(winner)
 	if data.scores[winner] == data.winning_score then
 		data.state = "over"
 		data.wait = 1
+		sounds.play(winner == "player" and "win" or "loss")
 	else
+		sounds.play("point")
 		prepare_serve(winner == "player" and 1 or -1)
 	end
 end
@@ -73,6 +76,8 @@ end
 
 -- The top half of a paddle sends the ball up, the bottom half down
 local function bounce_off_paddle(side)
+	sounds.play("paddle")
+
 	local speed = math.sqrt(velocity.SpdX.ball ^ 2 + velocity.SpdY.ball ^ 2)
 	local boost = math.min(velocity.hit_boost, velocity.serve * velocity.max_boost / speed)
 	local upwards = cords.posY.ball < cords.posY[side] + data.paddle.height / 2
@@ -91,6 +96,7 @@ local function move_ball(dt)
 	if cords.posY.ball < top or cords.posY.ball > bottom then
 		cords.posY.ball = clamp(cords.posY.ball, top, bottom)
 		velocity.SpdY.ball = -velocity.SpdY.ball
+		sounds.play("wall")
 	end
 
 	-- Paddle Collisions: only as the ball crosses the front of a paddle
