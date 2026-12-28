@@ -39,8 +39,11 @@ local function prepare_serve(direction)
 	data.wait = 1
 	cords.posX.ball = (bounds.left + bounds.right) / 2
 	cords.posY.ball = centre_y
-	velocity.SpdX.ball = velocity.SpdX.serve * direction
-	velocity.SpdY.ball = velocity.SpdY.serve * (love.math.random(2) == 1 and 1 or -1)
+	-- A varied angle, so parking the paddle in one spot cannot return every serve
+	local slope = velocity.serve_slope
+	local angle = math.atan(slope.flat + love.math.random() * (slope.steep - slope.flat))
+	velocity.SpdX.ball = velocity.serve * math.cos(angle) * direction
+	velocity.SpdY.ball = velocity.serve * math.sin(angle) * (love.math.random(2) == 1 and 1 or -1)
 	pick_aim_error()
 end
 
@@ -70,9 +73,8 @@ end
 
 -- The top half of a paddle sends the ball up, the bottom half down
 local function bounce_off_paddle(side)
-	local serve_speed = math.sqrt(velocity.SpdX.serve ^ 2 + velocity.SpdY.serve ^ 2)
 	local speed = math.sqrt(velocity.SpdX.ball ^ 2 + velocity.SpdY.ball ^ 2)
-	local boost = math.min(velocity.hit_boost, serve_speed * velocity.max_boost / speed)
+	local boost = math.min(velocity.hit_boost, velocity.serve * velocity.max_boost / speed)
 	local upwards = cords.posY.ball < cords.posY[side] + data.paddle.height / 2
 
 	velocity.SpdX.ball = -velocity.SpdX.ball * boost

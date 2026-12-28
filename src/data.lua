@@ -32,13 +32,13 @@ local data = {
 	velocity = {
 		SpdX = {
 			ball = 0,
-			serve = 450,
 		},
 		SpdY = {
 			ball = 0,
-			serve = 400,
 			player = 520,
 		},
+		serve = 600,
+		serve_slope = { flat = 0.25, steep = 0.6 },
 		hit_boost = 1.05,
 		max_boost = 1.5,
 	},

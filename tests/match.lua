@@ -70,7 +70,7 @@ love.keypressed("space")
 assert(data.state == "serve" and data.scores.player == 0 and data.scores.opponent == 0 and data.played == 0)
 
 -- Someone who gets every ball back always wins, even against the sharpest opponent
-local longest_boost = 0
+local top_boost = 0
 for _ = 1, 50 do
 	data.state, data.wait = "over", 0
 	love.keypressed("space")
@@ -79,11 +79,29 @@ for _ = 1, 50 do
 		if data.state ~= "over" then
 			data.cords.posY.player =
 				math.max(data.table.top, math.min(data.table.bottom - 100, data.cords.posY.ball - 40))
-			longest_boost = math.max(longest_boost, math.abs(data.velocity.SpdX.ball) / data.velocity.SpdX.serve)
+			top_boost = math.max(
+				top_boost,
+				math.sqrt(data.velocity.SpdX.ball ^ 2 + data.velocity.SpdY.ball ^ 2) / data.velocity.serve
+			)
 		end
 	end)
 	assert(data.state == "over" and data.scores.player == 5 and data.scores.opponent == 0)
 end
-assert(longest_boost <= data.velocity.max_boost + 1e-9)
+assert(top_boost <= data.velocity.max_boost + 1e-9)
+
+-- Holding one key for a whole match almost never wins
+local parked_wins = 0
+for _ = 1, 200 do
+	data.state, data.wait = "over", 0
+	love.keypressed("space")
+	held.down = true
+	while data.state ~= "over" do
+		run(1)
+	end
+	if data.scores.player == data.winning_score then
+		parked_wins = parked_wins + 1
+	end
+end
+assert(parked_wins <= 10, parked_wins .. " of 200 parked matches won")
 
 print("ok")
